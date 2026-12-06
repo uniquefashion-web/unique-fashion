@@ -282,6 +282,15 @@ nav a {font-size:10px;letter-spacing:1.5px}
 .category {height:275px;background:#f0efec}
 .category img {opacity:.9}
 .category span {font-size:11px;letter-spacing:2px}
+.category-section {padding-top:54px;padding-bottom:54px}
+.category-heading {display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}
+.category-heading small {font-size:9px;letter-spacing:2.5px;color:#716e68}
+.category-heading h2 {font-family:Georgia,serif;font-weight:400;font-size:27px;margin:7px 0 0}
+.categories {grid-template-columns:repeat(4,minmax(0,1fr))}
+.category {height:auto;aspect-ratio:.9;border-radius:12px;box-shadow:0 5px 18px #0000000d}
+.category:after {content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009)}
+.category span {left:14px;right:14px;bottom:13px;z-index:1;display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1.5px}
+.category span:after {content:"↗";font-size:13px;font-weight:400}
 .shop-section {background:#f7f6f3}
 .filters {gap:8px;margin-bottom:38px}
 .filter {padding:11px 17px;border-color:#dedbd5;background:transparent;font-size:9px;letter-spacing:1.3px}
@@ -322,6 +331,10 @@ footer {padding:45px 7% 35px;background:#171715}
  .promo {padding:60px 18px}
  .promo h2 {font-size:30px}
  .benefits {padding:38px 6%}
+}
+@media(max-width:900px) {
+ .categories {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .category-section {padding-top:42px;padding-bottom:42px}
 }
 </style>
 </head>
@@ -408,6 +421,29 @@ footer {padding:45px 7% 35px;background:#171715}
 
 </section>
 
+<section class="section category-section" id="categories">
+ <div class="category-heading">
+  <div><small>SHOP BY CATEGORY</small><h2>Find Your Style</h2></div>
+ </div>
+ <div class="categories">
+  <a class="category" href="#shop" onclick="filterProducts('Shirts')">
+   <img src="https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-brown.jpg.jpg" alt="Shirts" loading="lazy">
+   <span>SHIRTS</span>
+  </a>
+  <a class="category" href="#shop" onclick="filterProducts('T-Shirts')">
+   <img src="https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/unique_basic_tshirt_product.jpg" alt="T-Shirts" loading="lazy">
+   <span>T-SHIRTS</span>
+  </a>
+  <a class="category" href="#shop" onclick="filterProducts('Footwear')">
+   <img src="irfan-slide-1.png?v=78f0cf5" alt="Footwear" loading="lazy">
+   <span>FOOTWEAR</span>
+  </a>
+  <a class="category" href="#shop" onclick="filterProducts('Track Pants')">
+   <img src="https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg" alt="Track Pants" loading="lazy">
+   <span>TRACK PANTS</span>
+  </a>
+ </div>
+</section>
 
 <section class="section shop-section" id="shop">
  <div class="heading">
