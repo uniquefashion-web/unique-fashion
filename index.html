@@ -286,7 +286,7 @@ nav a {font-size:10px;letter-spacing:1.5px}
 .category-heading {display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}
 .category-heading small {font-size:9px;letter-spacing:2.5px;color:#716e68}
 .category-heading h2 {font-family:Georgia,serif;font-weight:400;font-size:27px;margin:7px 0 0}
-.categories {grid-template-columns:repeat(5,minmax(0,1fr))}
+.categories {grid-template-columns:repeat(6,minmax(0,1fr))}
 .category {height:auto;aspect-ratio:.9;border-radius:12px;box-shadow:0 5px 18px #0000000d}
 .category:after {content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009)}
 .category span {left:14px;right:14px;bottom:13px;z-index:1;display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1.5px}
@@ -326,6 +326,10 @@ footer {padding:45px 7% 35px;background:#171715}
 .detail-eyebrow {font-size:9px;letter-spacing:2px;color:#858078}
 .product-detail-copy h2 {margin:10px 0;font:400 30px Georgia,serif;color:#171715}
 .detail-price {font-size:23px;font-weight:bold;margin:4px 0 14px}
+.detail-mrp {margin:-8px 0 14px;color:#777;font-size:12px;text-decoration:line-through}
+.mrp-price {color:#777;font-size:10px;font-weight:400;text-decoration:line-through}
+.price-offer {display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.offer-price {color:#8b2937;font-size:14px;font-weight:700}
 .detail-prompt {font-size:12px;line-height:1.7;color:#716e68}
 .detail-variants {margin:14px 0 8px}
 .detail-variants-title,.detail-size-label {display:block;margin-bottom:8px;font-size:9px;letter-spacing:1.5px;color:#716e68}
@@ -481,6 +485,10 @@ footer {padding:45px 7% 35px;background:#171715}
    <img src="newbalance-black.png?v=1" alt="New Balance shoes" loading="lazy">
    <span>SHOES</span>
   </a>
+  <a class="category" href="#shop" onclick="filterProducts('Innerwear')">
+   <img src="tommy-hilfiger-trunks.png?v=1" alt="Tommy Hilfiger trunks" loading="lazy">
+   <span>INNERWEAR</span>
+  </a>
   <a class="category" href="#shop" onclick="filterProducts('Track Pants')">
    <img src="https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg" alt="Track Pants" loading="lazy">
    <span>TRACK PANTS</span>
@@ -501,6 +509,7 @@ footer {padding:45px 7% 35px;background:#171715}
   <button class="filter" onclick="filterProducts('Jeans & Pants',this)">JEANS & PANTS</button>
   <button class="filter" onclick="filterProducts('Footwear',this)">FOOTWEAR</button>
   <button class="filter" onclick="filterProducts('Shoes',this)">SHOES</button>
+  <button class="filter" onclick="filterProducts('Innerwear',this)">INNERWEAR</button>
   <button class="filter" onclick="filterProducts('Track Pants',this)">TRACK PANTS</button>
  </div>
 
@@ -600,7 +609,8 @@ footer {padding:45px 7% 35px;background:#171715}
    <div class="detail-eyebrow" id="detail-product-category"></div>
    <h2 id="detail-product-name"></h2>
    <div class="detail-price" id="detail-product-price"></div>
-   <p class="detail-prompt">Choose a colour and size, then add it to your shopping bag.</p>
+   <div class="detail-mrp" id="detail-product-mrp"></div>
+   <p class="detail-prompt">Choose an available size, then add it to your shopping bag.</p>
    <div class="detail-variants" id="detail-product-variants"></div>
    <label class="detail-size-label" for="detail-product-size">SELECT SIZE</label>
    <select class="detail-size-select" id="detail-product-size"></select>
@@ -619,6 +629,7 @@ const products = [
  {id:9,name:"Crocs - Black",category:"Footwear",price:949,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/crocs-black.jpg.jpg",sizes:["6","7","8","9","10"]},
  {id:10,name:"Crocs - Blue",category:"Footwear",price:949,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/crocs-blue.jpg.jpg",sizes:["6","7","8","9","10"]},
  {id:11,name:"Crocs - Beige",category:"Footwear",price:949,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/crocs-beige.jpg.jpg",sizes:["6","7","8","9","10"]},
+ {id:19,name:"Tommy Hilfiger Trunks (3 Pack)",category:"Innerwear",price:599,mrp:1200,pack:"3 PCS",image:"tommy-hilfiger-trunks.png?v=1",sizes:["M","L","XL","XXL"]},
  {id:16,name:"New Balance - Black",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-black.png",sizes:["41","42","43","44"]},
  {id:17,name:"New Balance - Blue",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-blue.png",sizes:["41","42","43","44"]},
  {id:18,name:"New Balance - Brown",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-brown.png",sizes:["41","42","43","44"]},
@@ -676,7 +687,7 @@ function renderProducts(){
     <div class="product-info">
      <div class="product-category">${p.category.toUpperCase()}</div>
      <div class="product-name">${p.name}</div>
-     <div class="product-price">₹${p.price.toLocaleString("en-IN")}</div>
+     <div class="product-price ${p.mrp?"price-offer":""}">${p.mrp?`<span class="mrp-price">MRP ₹${p.mrp.toLocaleString("en-IN")}</span><strong class="offer-price">${p.pack} FOR ₹${p.price.toLocaleString("en-IN")}</strong>`:`₹${p.price.toLocaleString("en-IN")}`}</div>
      <button class="details-link" type="button" onclick="openProductDetails(${p.id})">VIEW DETAILS</button>
      <div class="product-controls">
       <select id="size-${p.id}" aria-label="Select size">
@@ -719,7 +730,8 @@ function openProductDetails(id){
  document.getElementById("detail-product-image").alt=product.name;
  document.getElementById("detail-product-category").textContent=product.category.toUpperCase();
  document.getElementById("detail-product-name").textContent=product.name;
- document.getElementById("detail-product-price").textContent="₹"+product.price.toLocaleString("en-IN");
+ document.getElementById("detail-product-price").textContent=product.mrp?product.pack+" FOR ₹"+product.price.toLocaleString("en-IN"):"₹"+product.price.toLocaleString("en-IN");
+ document.getElementById("detail-product-mrp").textContent=product.mrp?"MRP ₹"+product.mrp.toLocaleString("en-IN"):"";
  document.getElementById("detail-product-size").innerHTML=product.sizes.map(size=>`<option value="${size}">${size}</option>`).join("");
 
  const family=product.name.includes(" - ")?product.name.slice(0,product.name.lastIndexOf(" - ")):product.name;
