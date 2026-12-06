@@ -314,6 +314,30 @@ nav a {font-size:10px;letter-spacing:1.5px}
 .contact {background:#f7f6f3}
 footer {padding:45px 7% 35px;background:#171715}
 .drawer {box-shadow:-12px 0 35px #00000018}
+.details-link {display:inline-block;margin-top:10px;padding:0;border:0;background:none;color:#716e68;font-size:9px;letter-spacing:1.5px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.details-link:hover {color:#171715}
+.product-detail-modal {display:none;position:fixed;inset:0;z-index:60;background:#0009;padding:20px;align-items:center;justify-content:center;overflow-y:auto}
+.product-detail-modal.show {display:flex}
+.product-detail-box {position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(960px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 70px #0004}
+.product-detail-photo {min-height:430px;background:#f4f3f0;display:flex;align-items:center;justify-content:center}
+.product-detail-photo img {width:100%;height:100%;max-height:650px;object-fit:contain}
+.product-detail-copy {padding:48px 42px;display:flex;flex-direction:column;justify-content:center}
+.product-detail-close {position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border:1px solid #e7e4df;border-radius:50%;background:#fff;font-size:24px;line-height:1}
+.detail-eyebrow {font-size:9px;letter-spacing:2px;color:#858078}
+.product-detail-copy h2 {margin:10px 0;font:400 30px Georgia,serif;color:#171715}
+.detail-price {font-size:23px;font-weight:bold;margin:4px 0 14px}
+.detail-prompt {font-size:12px;line-height:1.7;color:#716e68}
+.detail-variants {margin:14px 0 8px}
+.detail-variants-title,.detail-size-label {display:block;margin-bottom:8px;font-size:9px;letter-spacing:1.5px;color:#716e68}
+.detail-variant-list {display:flex;gap:9px;flex-wrap:wrap}
+.detail-variant {width:62px;padding:3px;border:1px solid #e7e4df;background:#fff;cursor:pointer}
+.detail-variant.active {border:2px solid #171715;padding:2px}
+.detail-variant img {display:block;width:100%;height:55px;object-fit:cover;background:#f3f2ef}
+.detail-variant span {display:block;margin-top:4px;font-size:8px;color:#555;text-align:center}
+.detail-size-label {margin-top:15px}
+.detail-size-select {width:100%;padding:13px;border:1px solid #dedbd5;background:#fff}
+.detail-add-btn {margin-top:18px;padding:15px;border:0;background:#171715;color:#fff;font-size:10px;letter-spacing:1.5px}
+.detail-add-btn:hover {background:#514a40}
 @media(max-width:900px) {
  header {padding:0 5%}
  .section {padding:65px 5%}
@@ -331,6 +355,11 @@ footer {padding:45px 7% 35px;background:#171715}
  .promo {padding:60px 18px}
  .promo h2 {font-size:30px}
  .benefits {padding:38px 6%}
+ .product-detail-modal {padding:10px}
+ .product-detail-box {grid-template-columns:1fr;max-width:520px;max-height:94vh}
+ .product-detail-photo {min-height:0;height:280px}
+ .product-detail-copy {padding:25px 22px}
+ .product-detail-copy h2 {font-size:25px}
 }
 @media(max-width:900px) {
  .categories {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -553,6 +582,23 @@ footer {padding:45px 7% 35px;background:#171715}
  </div>
 </div>
 
+<div class="product-detail-modal" id="product-detail-modal" onclick="outsideCloseProductDetails(event)">
+ <div class="product-detail-box">
+  <button class="product-detail-close" type="button" aria-label="Close product details" onclick="closeProductDetails()">×</button>
+  <div class="product-detail-photo"><img id="detail-product-image" src="" alt=""></div>
+  <div class="product-detail-copy">
+   <div class="detail-eyebrow" id="detail-product-category"></div>
+   <h2 id="detail-product-name"></h2>
+   <div class="detail-price" id="detail-product-price"></div>
+   <p class="detail-prompt">Choose a colour and size, then add it to your shopping bag.</p>
+   <div class="detail-variants" id="detail-product-variants"></div>
+   <label class="detail-size-label" for="detail-product-size">SELECT SIZE</label>
+   <select class="detail-size-select" id="detail-product-size"></select>
+   <button class="detail-add-btn" type="button" onclick="addDetailToBag()">ADD TO BAG</button>
+  </div>
+ </div>
+</div>
+
 <script>
 // SAMPLE PRODUCTS: Replace these with your real products and prices.
 
@@ -581,6 +627,7 @@ const products = [
 
 let cart=[];
 let activeFilter="All";
+let detailProductId=null;
 
 function renderProducts(){
  const list=document.getElementById("product-list");
@@ -615,11 +662,12 @@ function renderProducts(){
   }
   return `
    <article class="product-card">
-    <div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+    <div class="product-image" role="button" tabindex="0" aria-label="View ${p.name} details" onclick="openProductDetails(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProductDetails(${p.id})}"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
     <div class="product-info">
      <div class="product-category">${p.category.toUpperCase()}</div>
      <div class="product-name">${p.name}</div>
      <div class="product-price">₹${p.price.toLocaleString("en-IN")}</div>
+     <button class="details-link" type="button" onclick="openProductDetails(${p.id})">VIEW DETAILS</button>
      <div class="product-controls">
       <select id="size-${p.id}" aria-label="Select size">
        ${p.sizes.map(s=>`<option value="${s}">${s}</option>`).join("")}
@@ -653,9 +701,43 @@ function filterProducts(category,button){
  renderProducts();
 }
 
-function addToCart(id){
+function openProductDetails(id){
  const product=products.find(p=>p.id===id);
- const size=document.getElementById("size-"+id).value;
+ if(!product||product.combo) return;
+ detailProductId=id;
+ document.getElementById("detail-product-image").src=product.image;
+ document.getElementById("detail-product-image").alt=product.name;
+ document.getElementById("detail-product-category").textContent=product.category.toUpperCase();
+ document.getElementById("detail-product-name").textContent=product.name;
+ document.getElementById("detail-product-price").textContent="₹"+product.price.toLocaleString("en-IN");
+ document.getElementById("detail-product-size").innerHTML=product.sizes.map(size=>`<option value="${size}">${size}</option>`).join("");
+
+ const family=product.name.includes(" - ")?product.name.slice(0,product.name.lastIndexOf(" - ")):product.name;
+ const variants=products.filter(item=>!item.combo&&(item.name.includes(" - ")?item.name.slice(0,item.name.lastIndexOf(" - ")):item.name)===family);
+ const variantContainer=document.getElementById("detail-product-variants");
+ variantContainer.innerHTML=variants.length>1?`<span class="detail-variants-title">AVAILABLE COLOURS</span><div class="detail-variant-list">${variants.map(item=>`<button class="detail-variant ${item.id===product.id?"active":""}" type="button" title="${item.name}" onclick="openProductDetails(${item.id})"><img src="${item.image}" alt=""><span>${item.name.slice(item.name.lastIndexOf(" - ")+3)}</span></button>`).join("")}</div>`:"";
+ document.getElementById("product-detail-modal").classList.add("show");
+}
+
+function closeProductDetails(){
+ document.getElementById("product-detail-modal").classList.remove("show");
+}
+
+function outsideCloseProductDetails(event){
+ if(event.target.id==="product-detail-modal") closeProductDetails();
+}
+
+function addDetailToBag(){
+ if(detailProductId===null) return;
+ const id=detailProductId;
+ const size=document.getElementById("detail-product-size").value;
+ closeProductDetails();
+ addToCart(id,size);
+}
+
+function addToCart(id,selectedSize){
+ const product=products.find(p=>p.id===id);
+ const size=selectedSize||document.getElementById("size-"+id).value;
  const existing=cart.find(i=>i.id===id&&i.size===size);
 
  if(existing) existing.qty++;
