@@ -316,6 +316,7 @@ footer {padding:45px 7% 35px;background:#171715}
 .drawer {box-shadow:-12px 0 35px #00000018}
 .details-link {display:inline-block;margin-top:10px;padding:0;border:0;background:none;color:#716e68;font-size:9px;letter-spacing:1.5px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .details-link:hover {color:#171715}
+.variant-card-note {margin-top:14px;color:#716e68;font-size:9px;letter-spacing:1.5px}
 .product-detail-modal {display:none;position:fixed;inset:0;z-index:60;background:#0009;padding:20px;align-items:center;justify-content:center;overflow-y:auto}
 .product-detail-modal.show {display:flex}
 .product-detail-box {position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(960px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 70px #0004}
@@ -647,12 +648,12 @@ const products = [
  {id:12,name:"Premium Linen Shirt - Brown",category:"Shirts",price:660,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-brown.jpg.jpg",sizes:["S","M","L","XL","XXL"]},
  {id:13,name:"Premium Linen Shirt - Purple",category:"Shirts",price:660,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-purple.jpg.jpg",sizes:["S","M","L","XL","XXL"]},
  {id:14,name:"Premium Linen Shirt - Pink",category:"Shirts",price:660,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-pink.jpg.jpg",sizes:["S","M","L","XL","XXL"]},
- {id:25,name:"Plain Shirt - Black",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-black.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
- {id:26,name:"Plain Shirt - Brown",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-brown.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
- {id:27,name:"Plain Shirt - White",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-white.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
- {id:28,name:"Plain Shirt - Blue",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-blue.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
- {id:29,name:"Plain Shirt - Green",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-green.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
- {id:30,name:"Plain Shirt - Mustard",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-mustard.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:25,name:"Plain Shirt - Black",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-black.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:26,name:"Plain Shirt - Brown",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-brown.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:27,name:"Plain Shirt - White",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-white.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:28,name:"Plain Shirt - Blue",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-blue.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:29,name:"Plain Shirt - Green",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-green.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:30,name:"Plain Shirt - Mustard",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-mustard.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
  {id:15,name:"4 Track Pants Combo Offer - Pick Any 4",category:"Track Pants",price:999,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg",sizes:["S","M","L","XL","XXL","XXXL"],combo:true,colors:[
   {name:"Grey",image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg"},
   {name:"Pink",image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-pink.jpg"},
@@ -670,8 +671,17 @@ let detailProductId=null;
 function renderProducts(){
  const list=document.getElementById("product-list");
  const filtered=activeFilter==="All" ? products : products.filter(p=>p.category===activeFilter);
+ const visible=[];
+ const shownGroups=new Set();
+ filtered.forEach(p=>{
+  if(p.variantGroup){
+   if(shownGroups.has(p.variantGroup)) return;
+   shownGroups.add(p.variantGroup);
+  }
+  visible.push(p);
+ });
 
- list.innerHTML=filtered.map(p=>{
+ list.innerHTML=visible.map(p=>{
   if(p.combo){
    return `
     <article class="product-card">
@@ -703,15 +713,15 @@ function renderProducts(){
     <div class="product-image" role="button" tabindex="0" aria-label="View ${p.name} details" onclick="openProductDetails(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProductDetails(${p.id})}"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
     <div class="product-info">
      <div class="product-category">${p.category.toUpperCase()}</div>
-     <div class="product-name">${p.name}</div>
+     <div class="product-name">${p.variantGroup?p.name.slice(0,p.name.lastIndexOf(" - ")):p.name}</div>
      <div class="product-price ${p.mrp?"price-offer":""}">${p.mrp?`<span class="mrp-price">MRP ₹${p.mrp.toLocaleString("en-IN")}</span><strong class="offer-price">${p.pack?p.pack+" FOR ":"OFFER PRICE "}₹${p.price.toLocaleString("en-IN")}</strong>`:`₹${p.price.toLocaleString("en-IN")}`}</div>
      <button class="details-link" type="button" onclick="openProductDetails(${p.id})">VIEW DETAILS</button>
-     <div class="product-controls">
+     ${p.variantGroup?`<div class="variant-card-note">6 COLORS AVAILABLE</div>`:`<div class="product-controls">
       <select id="size-${p.id}" aria-label="Select size">
        ${p.sizes.map(s=>`<option value="${s}">${s}</option>`).join("")}
       </select>
       <button class="add-btn" onclick="addToCart(${p.id})">ADD TO BAG</button>
-     </div>
+     </div>`}
     </div>
    </article>`;
  }).join("");
