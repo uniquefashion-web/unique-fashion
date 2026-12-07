@@ -331,6 +331,7 @@ footer {padding:45px 7% 35px;background:#171715}
 .price-offer {display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .offer-price {color:#8b2937;font-size:14px;font-weight:700}
 .detail-prompt {font-size:12px;line-height:1.7;color:#716e68}
+.detail-description:empty {display:none}
 .detail-variants {margin:14px 0 8px}
 .detail-variants-title,.detail-size-label {display:block;margin-bottom:8px;font-size:9px;letter-spacing:1.5px;color:#716e68}
 .detail-variant-list {display:flex;gap:9px;flex-wrap:wrap}
@@ -614,6 +615,7 @@ footer {padding:45px 7% 35px;background:#171715}
    <h2 id="detail-product-name"></h2>
    <div class="detail-price" id="detail-product-price"></div>
    <div class="detail-mrp" id="detail-product-mrp"></div>
+   <p class="detail-prompt detail-description" id="detail-product-description"></p>
    <p class="detail-prompt">Choose an available size, then add it to your shopping bag.</p>
    <div class="detail-variants" id="detail-product-variants"></div>
    <label class="detail-size-label" for="detail-product-size">SELECT SIZE</label>
@@ -645,6 +647,12 @@ const products = [
  {id:12,name:"Premium Linen Shirt - Brown",category:"Shirts",price:660,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-brown.jpg.jpg",sizes:["S","M","L","XL","XXL"]},
  {id:13,name:"Premium Linen Shirt - Purple",category:"Shirts",price:660,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-purple.jpg.jpg",sizes:["S","M","L","XL","XXL"]},
  {id:14,name:"Premium Linen Shirt - Pink",category:"Shirts",price:660,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/linen-pink.jpg.jpg",sizes:["S","M","L","XL","XXL"]},
+ {id:25,name:"Plain Shirt - Black",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-black.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:26,name:"Plain Shirt - Brown",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-brown.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:27,name:"Plain Shirt - White",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-white.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:28,name:"Plain Shirt - Blue",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-blue.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:29,name:"Plain Shirt - Green",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-green.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
+ {id:30,name:"Plain Shirt - Mustard",category:"Shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-mustard.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
  {id:15,name:"4 Track Pants Combo Offer - Pick Any 4",category:"Track Pants",price:999,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg",sizes:["S","M","L","XL","XXL","XXXL"],combo:true,colors:[
   {name:"Grey",image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg"},
   {name:"Pink",image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-pink.jpg"},
@@ -741,6 +749,7 @@ function openProductDetails(id){
  document.getElementById("detail-product-name").textContent=product.name;
  document.getElementById("detail-product-price").textContent=product.mrp?(product.pack?product.pack+" FOR ":"OFFER PRICE ")+"₹"+product.price.toLocaleString("en-IN"):"₹"+product.price.toLocaleString("en-IN");
  document.getElementById("detail-product-mrp").textContent=product.mrp?"MRP ₹"+product.mrp.toLocaleString("en-IN"):"";
+ document.getElementById("detail-product-description").textContent=product.description||"";
  document.getElementById("detail-product-size").innerHTML=product.sizes.map(size=>`<option value="${size}">${size}</option>`).join("");
 
  const family=product.name.includes(" - ")?product.name.slice(0,product.name.lastIndexOf(" - ")):product.name;
