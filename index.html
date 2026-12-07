@@ -709,7 +709,7 @@ function renderProducts(){
     </article>`;
   }
   return `
-   <article class="product-card">
+   <article class="product-card" data-variant-group="${p.variantGroup||''}">
     <div class="product-image" role="button" tabindex="0" aria-label="View ${p.name} details" onclick="openProductDetails(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProductDetails(${p.id})}"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
     <div class="product-info">
      <div class="product-category">${p.category.toUpperCase()}</div>
@@ -753,6 +753,17 @@ function openProductDetails(id){
  const product=products.find(p=>p.id===id);
  if(!product||product.combo) return;
  detailProductId=id;
+ if(product.variantGroup){
+  document.querySelectorAll(".product-card").forEach(card=>{
+   if(card.dataset.variantGroup!==product.variantGroup) return;
+   const image=card.querySelector(".product-image img");
+   const imageButton=card.querySelector(".product-image");
+   const detailsButton=card.querySelector(".details-link");
+   if(image){image.src=product.image;image.alt=product.name;}
+   if(imageButton){imageButton.setAttribute("aria-label","View "+product.name+" details");imageButton.setAttribute("onclick","openProductDetails("+product.id+")");}
+   if(detailsButton) detailsButton.setAttribute("onclick","openProductDetails("+product.id+")");
+  });
+ }
  document.getElementById("detail-product-image").src=product.image;
  document.getElementById("detail-product-image").alt=product.name;
  document.getElementById("detail-product-category").textContent=product.category.toUpperCase();
