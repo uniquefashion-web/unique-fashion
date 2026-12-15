@@ -322,6 +322,8 @@ footer {padding:45px 7% 35px;background:#171715}
 .product-detail-box {position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(960px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 70px #0004}
 .product-detail-photo {min-height:430px;background:#f4f3f0;display:flex;align-items:center;justify-content:center}
 .product-detail-photo img {width:100%;height:100%;max-height:650px;object-fit:contain}
+.product-detail-photo.has-back {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.product-detail-photo.has-back img {min-width:0;max-height:650px;object-fit:contain}
 .product-detail-copy {padding:48px 42px;display:flex;flex-direction:column;justify-content:center}
 .product-detail-close {position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border:1px solid #e7e4df;border-radius:50%;background:#fff;font-size:24px;line-height:1}
 .detail-eyebrow {font-size:9px;letter-spacing:2px;color:#858078}
@@ -364,6 +366,7 @@ footer {padding:45px 7% 35px;background:#171715}
  .product-detail-modal {padding:10px}
  .product-detail-box {grid-template-columns:1fr;max-width:520px;max-height:94vh}
  .product-detail-photo {min-height:0;height:280px}
+ .product-detail-photo.has-back {height:280px}
  .product-detail-copy {padding:25px 22px}
  .product-detail-copy h2 {font-size:25px}
 }
@@ -610,7 +613,7 @@ footer {padding:45px 7% 35px;background:#171715}
 <div class="product-detail-modal" id="product-detail-modal" onclick="outsideCloseProductDetails(event)">
  <div class="product-detail-box">
   <button class="product-detail-close" type="button" aria-label="Close product details" onclick="closeProductDetails()">×</button>
-  <div class="product-detail-photo"><img id="detail-product-image" src="" alt=""></div>
+  <div class="product-detail-photo" id="detail-product-photo"><img id="detail-product-image" src="" alt=""><img id="detail-product-back-image" src="" alt="" hidden></div>
   <div class="product-detail-copy">
    <div class="detail-eyebrow" id="detail-product-category"></div>
    <h2 id="detail-product-name"></h2>
@@ -650,6 +653,8 @@ const products = [
  {id:38,name:"Linen Pant - Camel",category:"Jeans & Pants",variantGroup:"linen-pants",price:800,mrp:980,image:"linen-pants-camel.png?v=1",sizes:["28","30","32","34","36"]},
  {id:39,name:"Linen Pant - Mocha",category:"Jeans & Pants",variantGroup:"linen-pants",price:800,mrp:980,image:"linen-pants-mocha.png?v=1",sizes:["28","30","32","34","36"]},
  {id:40,name:"Linen Pant - Rust",category:"Jeans & Pants",variantGroup:"linen-pants",price:800,mrp:980,image:"linen-pants-rust.png?v=1",sizes:["28","30","32","34","36"]},
+ {id:41,name:"Weeknd Graphic T-Shirt - Maroon",category:"T-Shirts",variantGroup:"weeknd-graphic-tshirt",price:459,mrp:699,image:"weeknd-tshirt-maroon.png?v=1",backImage:"weeknd-tshirt-maroon-back.png?v=1",sizes:["S","M","L","XL","2XL"]},
+ {id:42,name:"Weeknd Graphic T-Shirt - Olive Green",category:"T-Shirts",variantGroup:"weeknd-graphic-tshirt",price:459,mrp:699,image:"weeknd-tshirt-olive-green.png?v=1",backImage:"weeknd-tshirt-olive-green-back.png?v=1",sizes:["S","M","L","XL","2XL"]},
  {id:16,name:"New Balance - Black",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-black.png",sizes:["41","42","43","44"]},
  {id:17,name:"New Balance - Blue",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-blue.png",sizes:["41","42","43","44"]},
  {id:18,name:"New Balance - Brown",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-brown.png",sizes:["41","42","43","44"]},
@@ -774,6 +779,12 @@ function openProductDetails(id){
  }
  document.getElementById("detail-product-image").src=product.image;
  document.getElementById("detail-product-image").alt=product.name;
+ const detailPhoto=document.getElementById("detail-product-photo");
+ const backImage=document.getElementById("detail-product-back-image");
+ detailPhoto.classList.toggle("has-back",Boolean(product.backImage));
+ backImage.hidden=!product.backImage;
+ backImage.src=product.backImage||"";
+ backImage.alt=product.backImage?product.name+" back view":"";
  document.getElementById("detail-product-category").textContent=product.category.toUpperCase();
  document.getElementById("detail-product-name").textContent=product.name;
  document.getElementById("detail-product-price").textContent=product.mrp?(product.pack?product.pack+" FOR ":"OFFER PRICE ")+"₹"+product.price.toLocaleString("en-IN"):"₹"+product.price.toLocaleString("en-IN");
