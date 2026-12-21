@@ -663,6 +663,8 @@ const products = [
  {id:48,name:"Classic Plaid Shirt - Beige",category:"Shirts",variantGroup:"classic-plaid-shirts",price:749,mrp:860,image:"classic-plaid-beige-front.png?v=1",backImage:"classic-plaid-beige-back.png?v=1",sizes:["S","M","L","XL","2XL"]},
  {id:49,name:"Fabric Imported Indigo Check Shirts - Red",category:"Shirts",variantGroup:"fabric-imported-indigo-check-shirts",price:549,mrp:665,image:"classic-check-red-front.jpeg?v=1",backImage:"classic-check-red-back.jpeg?v=1",sizes:["M","L","XL"]},
  {id:50,name:"Fabric Imported Indigo Check Shirts - Blue",category:"Shirts",variantGroup:"fabric-imported-indigo-check-shirts",price:549,mrp:665,image:"classic-check-blue-front.png?v=1",backImage:"classic-check-blue-back.png?v=1",sizes:["M","L","XL"]},
+ {id:51,name:"Printed Linen Fabric - Pattern 1",category:"Shirts",variantGroup:"printed-linen-fabric",variantLabel:"PATTERNS",price:649,mrp:760,image:"printed-linen-pattern-1-front.png?v=1",backImage:"printed-linen-pattern-1-back.png?v=1",sizes:["M","L","XL"]},
+ {id:52,name:"Printed Linen Fabric - Pattern 2",category:"Shirts",variantGroup:"printed-linen-fabric",variantLabel:"PATTERNS",price:649,mrp:760,image:"printed-linen-pattern-2-front.png?v=1",backImage:"printed-linen-pattern-2-back.png?v=1",sizes:["M","L","XL"]},
  {id:16,name:"New Balance - Black",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-black.png",sizes:["41","42","43","44"]},
  {id:17,name:"New Balance - Blue",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-blue.png",sizes:["41","42","43","44"]},
  {id:18,name:"New Balance - Brown",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-brown.png",sizes:["41","42","43","44"]},
@@ -737,7 +739,7 @@ function renderProducts(){
      <div class="product-name">${p.variantGroup?p.name.slice(0,p.name.lastIndexOf(" - ")):p.name}</div>
      <div class="product-price ${p.mrp?"price-offer":""}">${p.mrp?`<span class="mrp-price">MRP ₹${p.mrp.toLocaleString("en-IN")}</span><strong class="offer-price">${p.pack?p.pack+" FOR ":"OFFER PRICE "}₹${p.price.toLocaleString("en-IN")}</strong>`:`₹${p.price.toLocaleString("en-IN")}`}</div>
      <button class="details-link" type="button" onclick="openProductDetails(${p.id})">VIEW DETAILS</button>
-     ${p.variantGroup?`<div class="variant-card-note">${products.filter(item=>item.variantGroup===p.variantGroup).length} COLORS AVAILABLE</div>`:`<div class="product-controls">
+     ${p.variantGroup?`<div class="variant-card-note">${products.filter(item=>item.variantGroup===p.variantGroup).length} ${p.variantLabel||"COLORS"} AVAILABLE</div>`:`<div class="product-controls">
       <select id="size-${p.id}" aria-label="Select size">
        ${p.sizes.map(s=>`<option value="${s}">${s}</option>`).join("")}
       </select>
@@ -803,7 +805,7 @@ function openProductDetails(id){
  const family=product.name.includes(" - ")?product.name.slice(0,product.name.lastIndexOf(" - ")):product.name;
  const variants=products.filter(item=>!item.combo&&(item.name.includes(" - ")?item.name.slice(0,item.name.lastIndexOf(" - ")):item.name)===family);
  const variantContainer=document.getElementById("detail-product-variants");
- variantContainer.innerHTML=variants.length>1?`<span class="detail-variants-title">AVAILABLE COLOURS</span><div class="detail-variant-list">${variants.map(item=>`<button class="detail-variant ${item.id===product.id?"active":""}" type="button" title="${item.name}" onclick="openProductDetails(${item.id})"><img src="${item.image}" alt=""><span>${item.name.slice(item.name.lastIndexOf(" - ")+3)}</span></button>`).join("")}</div>`:"";
+ variantContainer.innerHTML=variants.length>1?`<span class="detail-variants-title">AVAILABLE ${product.variantLabel||"COLOURS"}</span><div class="detail-variant-list">${variants.map(item=>`<button class="detail-variant ${item.id===product.id?"active":""}" type="button" title="${item.name}" onclick="openProductDetails(${item.id})"><img src="${item.image}" alt=""><span>${item.name.slice(item.name.lastIndexOf(" - ")+3)}</span></button>`).join("")}</div>`:"";
  document.getElementById("product-detail-modal").classList.add("show");
 }
 
