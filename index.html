@@ -324,6 +324,9 @@ footer {padding:45px 7% 35px;background:#171715}
 .product-detail-photo img {width:100%;height:100%;max-height:650px;object-fit:contain}
 .product-detail-photo.has-back {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
 .product-detail-photo.has-back img {min-width:0;max-height:650px;object-fit:contain}
+.product-detail-photo.has-extra {display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:8px;padding:12px}
+.product-detail-photo.has-extra img {min-width:0;max-height:650px;object-fit:contain}
+.product-detail-photo.has-extra img:first-child {grid-row:1 / span 2}
 .product-detail-copy {padding:48px 42px;display:flex;flex-direction:column;justify-content:center}
 .product-detail-close {position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border:1px solid #e7e4df;border-radius:50%;background:#fff;font-size:24px;line-height:1}
 .detail-eyebrow {font-size:9px;letter-spacing:2px;color:#858078}
@@ -613,7 +616,7 @@ footer {padding:45px 7% 35px;background:#171715}
 <div class="product-detail-modal" id="product-detail-modal" onclick="outsideCloseProductDetails(event)">
  <div class="product-detail-box">
   <button class="product-detail-close" type="button" aria-label="Close product details" onclick="closeProductDetails()">×</button>
-  <div class="product-detail-photo" id="detail-product-photo"><img id="detail-product-image" src="" alt=""><img id="detail-product-back-image" src="" alt="" hidden></div>
+  <div class="product-detail-photo" id="detail-product-photo"><img id="detail-product-image" src="" alt=""><img id="detail-product-back-image" src="" alt="" hidden><img id="detail-product-extra-image" src="" alt="" hidden></div>
   <div class="product-detail-copy">
    <div class="detail-eyebrow" id="detail-product-category"></div>
    <h2 id="detail-product-name"></h2>
@@ -669,6 +672,8 @@ const products = [
  {id:54,name:"Rayon Printed Shirts - Grey",category:"Shirts",variantGroup:"rayon-printed-shirts",variantLabel:"COLORS",price:599,mrp:760,image:"rayon-printed-grey-front.png?v=1",backImage:"rayon-printed-grey-back.png?v=1",sizes:["M","L","XL"]},
  {id:55,name:"Rayon Printed Shirts - Brown",category:"Shirts",variantGroup:"rayon-printed-shirts",variantLabel:"COLORS",price:599,mrp:760,image:"rayon-printed-brown-front.png?v=1",backImage:"rayon-printed-brown-back.png?v=1",sizes:["M","L","XL"]},
  {id:56,name:"Rayon Printed Shirts - Black",category:"Shirts",variantGroup:"rayon-printed-shirts",variantLabel:"COLORS",price:599,mrp:760,image:"rayon-printed-black-front.png?v=1",backImage:"rayon-printed-black-back.png?v=1",sizes:["M","L","XL"]},
+ {id:57,name:"Tiger Shoes - Olive Green / Mustard Yellow",category:"Shoes",variantGroup:"tiger-shoes",variantLabel:"COLORS",price:1399,mrp:1600,image:"tiger-shoes-olive-mustard-side.png?v=1",backImage:"tiger-shoes-olive-mustard-alt.png?v=1",backImageLabel:"alternate side view",extraImage:"tiger-shoes-olive-mustard-pair.png?v=1",sizes:["6","7","8","9","10"]},
+ {id:58,name:"Tiger Shoes - Cream / Beige",category:"Shoes",variantGroup:"tiger-shoes",variantLabel:"COLORS",price:1399,mrp:1600,image:"tiger-shoes-cream-beige-side.png?v=1",backImage:"tiger-shoes-cream-beige-alt.png?v=1",backImageLabel:"alternate side view",extraImage:"tiger-shoes-cream-beige-pair.png?v=1",sizes:["6","7","8","9","10"]},
  {id:16,name:"New Balance - Black",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-black.png",sizes:["41","42","43","44"]},
  {id:17,name:"New Balance - Blue",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-blue.png",sizes:["41","42","43","44"]},
  {id:18,name:"New Balance - Brown",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-brown.png",sizes:["41","42","43","44"]},
@@ -796,9 +801,14 @@ function openProductDetails(id){
  const detailPhoto=document.getElementById("detail-product-photo");
  const backImage=document.getElementById("detail-product-back-image");
  detailPhoto.classList.toggle("has-back",Boolean(product.backImage));
+ detailPhoto.classList.toggle("has-extra",Boolean(product.extraImage));
  backImage.hidden=!product.backImage;
  backImage.src=product.backImage||"";
- backImage.alt=product.backImage?product.name+" back view":"";
+ backImage.alt=product.backImage?product.name+" "+(product.backImageLabel||"back view"):"";
+ const extraImage=document.getElementById("detail-product-extra-image");
+ extraImage.hidden=!product.extraImage;
+ extraImage.src=product.extraImage||"";
+ extraImage.alt=product.extraImage?product.name+" pair view":"";
  document.getElementById("detail-product-category").textContent=product.category.toUpperCase();
  document.getElementById("detail-product-name").textContent=product.name;
  document.getElementById("detail-product-price").textContent=product.mrp?(product.pack?product.pack+" FOR ":"OFFER PRICE ")+"₹"+product.price.toLocaleString("en-IN"):"₹"+product.price.toLocaleString("en-IN");
