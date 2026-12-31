@@ -386,6 +386,21 @@ footer {padding:45px 7% 35px;background:#171715}
 .filter.active,.filter:hover {background:#17392c;border-color:#17392c}
 .slider-dot.active {background:#c7a867;border-color:#c7a867}
 .promo,footer {background:#17392c}
+.mix-combo {grid-column:1/-1;scroll-margin-top:90px;padding:clamp(12px,2vw,28px)}
+.mix-combo h3 {font:400 clamp(21px,2.2vw,30px)/1.25 Georgia,serif;margin:6px 0}
+.mix-combo .product-price {font-size:19px}
+.mix-combo .track-combo-help {font-size:14px;color:#514e48}
+.mix-picks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.mix-picks fieldset {min-width:0;border:0}
+.mix-picks legend {font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.mix-combo .mix-picks img {display:block;width:100%;aspect-ratio:2/3;object-fit:cover;transform:none}
+.mix-picks label {display:block;font-size:12px;margin-top:10px}
+.mix-picks select {display:block;width:100%;min-width:0;margin-top:4px;padding:0 7px;height:44px;background:white;border:1px solid #d7d3cb;color:#191918;font-size:16px}
+.mix-combo .track-combo-add {display:block;max-width:390px;margin:auto}
+@media(max-width:760px){
+ .mix-picks {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+ .mix-picks select {padding:0 2px}
+}
 </style>
 </head>
 
@@ -699,6 +714,12 @@ const products = [
  {id:30,name:"Plain Shirt - Mustard",category:"Shirts",variantGroup:"plain-shirts",price:249,mrp:499,description:"Comfort fabric · Lightweight & breathable · Everyday wear",image:"plain-shirt-mustard.png?v=1",sizes:["M","L","XL","2XL","3XL","4XL","5XL"]},
  {id:70,name:"NIKE S50 - Beige",category:"Shoes",variantGroup:"nike-s50",variantLabel:"COLORS",price:1449,mrp:1600,image:"nike-s50-beige-1.jpg",backImage:"nike-s50-beige-2.jpg",backImageLabel:"second view",sizes:["40","41","42","43","44","45"]},
  {id:71,name:"NIKE S50 - Black",category:"Shoes",variantGroup:"nike-s50",variantLabel:"COLORS",price:1449,mrp:1600,image:"nike-s50-black-1.jpg",backImage:"nike-s50-black-2.jpg",backImageLabel:"second view",sizes:["40","41","42","43","44","45"]},
+ {id:72,name:"Sideline Trackpants [Baggy Fittings]",category:"Track Pants",price:999,sizes:["M","L","XL","2XL","3XL","4XL","5XL"],combo:true,allowRepeats:true,colors:[
+  {name:"Charcoal Grey",image:"sideline-charcoal.png"},
+  {name:"Denim Blue",image:"sideline-denim-blue.png"},
+  {name:"Navy Blue",image:"sideline-navy.png"},
+  {name:"Olive Green",image:"sideline-olive.png"}
+ ]},
  {id:15,name:"4 Track Pants Combo Offer - Pick Any 4",category:"Track Pants",price:999,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg",sizes:["S","M","L","XL","XXL","XXXL"],combo:true,colors:[
   {name:"Grey",image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-grey.jpg"},
   {name:"Pink",image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/track-pant-pink.jpg"},
@@ -712,6 +733,49 @@ const products = [
 let cart=[];
 let activeFilter="All";
 let detailProductId=null;
+
+function renderMixCombo(p){
+ const sizes=p.sizes.map(size=>`<option>${size}</option>`).join("");
+ return `
+  <form class="product-card mix-combo" id="sideline-trackpants" onsubmit="event.preventDefault(); addMixCombo(this,${p.id})">
+   <div class="product-category">TRACK PANTS COMBO OFFER</div>
+   <h3>${p.name}</h3>
+   <div class="product-price">4 pants for ₹${p.price}</div>
+   <p class="track-combo-help">Choose a colour and size for each pair. You can repeat colours. Sizes M to 5XL.</p>
+   <div class="mix-picks">
+    ${Array.from({length:4},(_,i)=>`
+     <fieldset>
+      <legend>PAIR ${i+1}</legend>
+      <img src="${p.colors[i].image}" alt="${p.colors[i].name} Sideline Trackpants" loading="lazy">
+      <label>Colour
+       <select name="colour" onchange="previewPair(this,${p.id})">
+        ${p.colors.map((c,j)=>`<option value="${j}" ${i===j?"selected":""}>${c.name}</option>`).join("")}
+       </select>
+      </label>
+      <label>Size
+       <select name="size" required><option value="">Select size</option>${sizes}</select>
+      </label>
+     </fieldset>`).join("")}
+   </div>
+   <button class="track-combo-add" type="submit">ADD 4 PANTS TO BAG · ₹${p.price}</button>
+  </form>`;
+}
+
+function previewPair(select,id){
+ const color=products.find(p=>p.id===id).colors[select.value];
+ const img=select.closest("fieldset").querySelector("img");
+ img.src=color.image;
+ img.alt=color.name+" Sideline Trackpants";
+}
+
+function addMixCombo(form,id){
+ const product=products.find(p=>p.id===id);
+ const selected=Array.from(form.querySelectorAll("fieldset"),pair=>({
+  color:product.colors[pair.elements.namedItem("colour").value].name,
+  size:pair.elements.namedItem("size").value
+ }));
+ addComboToBag(product,selected);
+}
 
 function renderProducts(){
  const list=document.getElementById("product-list");
@@ -728,6 +792,7 @@ function renderProducts(){
 
  list.innerHTML=visible.map(p=>{
   if(p.combo){
+   if(p.allowRepeats) return renderMixCombo(p);
    return `
     <article class="product-card">
      <div class="product-image">
@@ -877,11 +942,15 @@ function addTrackPantCombo(id){
   const size=document.querySelector('.track-color-size[data-index="'+index+'"]').value;
   return {color:color.name,size};
  });
- const selectionKey=selected.map(item=>item.color+":"+item.size).join(", ");
- const existing=cart.find(item=>item.id===id&&item.selectionKey===selectionKey);
+ addComboToBag(product,selected);
+}
+
+function addComboToBag(product,selected){
+ if(selected.length!==4||selected.some(item=>!product.sizes.includes(item.size))) return;
+ const selectionKey=selected.map(item=>item.color+":"+item.size).sort().join(", ");
+ const existing=cart.find(item=>item.id===product.id&&item.selectionKey===selectionKey);
  if(existing) existing.qty++;
- else cart.push({id:product.id,name:"4 Track Pants Combo",price:999,size:selectionKey,selectionKey,qty:1,comboItems:selected});
- updateCart();
+ else cart.push({id:product.id,name:product.name,price:product.price,size:selectionKey,selectionKey,qty:1,comboItems:selected});
  openCart();
 }
 
