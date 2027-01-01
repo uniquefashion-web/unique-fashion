@@ -162,7 +162,7 @@ nav a:hover {color:#a58b65}
 .filter.active,.filter:hover {background:#111;color:white;border-color:#111}
 
 .products {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px}
-.product-card {min-width:0;background:white}
+.product-card {min-width:0;background:white;scroll-margin-top:90px}
 .product-image {height:290px;background:#eee;overflow:hidden;position:relative}
 .product-image img {width:100%;height:100%;object-fit:cover;transition:.4s}
 .product-card:hover img {transform:scale(1.04)}
@@ -698,6 +698,8 @@ const products = [
  {id:65,name:"IMP Faded Check - Maroon",category:"Shirts",variantGroup:"check-shirt-dec25",variantLabel:"COLORS",price:749,mrp:860,image:"check-shirt-maroon-front.png?v=1",backImage:"check-shirt-maroon-back.png?v=1",sizes:["M","L","XL","2XL"]},
  {id:66,name:"US POLO STRIPE SHIRT - Beige/Brown",category:"Shirts",variantGroup:"us-polo-stripe-shirt",variantLabel:"COLORS",price:738,mrp:860,image:"us-polo-stripe-beige-brown-front.png?v=1",backImage:"us-polo-stripe-beige-brown-back.png?v=1",sizes:["M","L","XL","2XL"]},
  {id:67,name:"US POLO STRIPE SHIRT - White/Grey",category:"Shirts",variantGroup:"us-polo-stripe-shirt",variantLabel:"COLORS",price:738,mrp:860,image:"us-polo-stripe-white-grey-front.png?v=1",backImage:"us-polo-stripe-white-grey-back.png?v=1",sizes:["M","L","XL","2XL"]},
+ {id:73,name:"ARMANI CHECKS - Charcoal Grey",category:"Shirts",variantGroup:"armani-checks",variantLabel:"COLORS",price:749,mrp:860,image:"armani-checks-charcoal-grey-front.png",backImage:"armani-checks-charcoal-grey-back.png",sizes:["S","M","L","XL"]},
+ {id:74,name:"ARMANI CHECKS - Mocha Brown",category:"Shirts",variantGroup:"armani-checks",variantLabel:"COLORS",price:749,mrp:860,image:"armani-checks-mocha-brown-front.png",backImage:"armani-checks-mocha-brown-back.png",sizes:["S","M","L","XL"]},
  {id:68,name:"Cargo Pants - Charcoal Grey",category:"Jeans & Pants",variantGroup:"cargo-pants-dec28",variantLabel:"COLORS",price:729,mrp:899,image:"cargo-pants-charcoal-grey-front.png?v=1",backImage:"cargo-pants-charcoal-grey-back.png?v=1",sizes:["28","30","32","34","36"]},
  {id:69,name:"Cargo Pants - Blue Denim",category:"Jeans & Pants",variantGroup:"cargo-pants-dec28",variantLabel:"COLORS",price:729,mrp:899,image:"cargo-pants-blue-denim-front.png?v=1",backImage:"cargo-pants-blue-denim-back.png?v=1",sizes:["28","30","32","34","36"]},
  {id:16,name:"New Balance - Black",category:"Shoes",price:1599,image:"https://raw.githubusercontent.com/uniquefashion-web/unique-fashion/main/newbalance-black.png",sizes:["41","42","43","44"]},
@@ -819,7 +821,7 @@ function renderProducts(){
     </article>`;
   }
   return `
-   <article class="product-card" data-variant-group="${p.variantGroup||''}">
+   <article class="product-card" id="product-${p.variantGroup||p.id}" data-variant-group="${p.variantGroup||''}">
     <div class="product-image" role="button" tabindex="0" aria-label="View ${p.name} details" onclick="openProductDetails(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProductDetails(${p.id})}"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
     <div class="product-info">
      <div class="product-category">${p.category.toUpperCase()}</div>
